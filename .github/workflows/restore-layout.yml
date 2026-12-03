@@ -1,0 +1,37 @@
+name: Restore project structure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/restore-layout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore files
+        run: |
+          set -e
+          mkdir -p src/utils src/data tests/fixtures docs
+
+          git mv App.tsx main.tsx index.css vite-env.d.ts src/
+          git mv availability.ts explanation.ts time.ts src/utils/
+          git mv roomFixture.ts src/data/
+          git mv availability.test.mjs explanation.test.mjs robustness.test.mjs tests/
+          git mv bug-a.ts bug-b.ts tests/fixtures/
+          git mv baseline-test-output.txt baseline-verification.md docs/
+
+          printf '%s\n' 'node_modules/' 'dist/' '.env' '.env.*' '!.env.example' '*.log' '*.local' 'coverage/' '*.tsbuildinfo' > .gitignore
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .gitignore
+          git commit -m "Restore project structure and gitignore"
+          git push origin HEAD:main
