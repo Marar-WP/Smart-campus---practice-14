@@ -89,7 +89,7 @@ export const REASON_LABELS: Record<Reason, string> = {
   invalid_schedule: "Room schedule data is invalid. Availability cannot be confirmed safely.",
   invalid_interval:
     "Invalid interval. Start must be ≥ 00:00, end must be > start, end ≤ 24:00, and start must be after the current time.",
-  duration_too_long: "Booking exceeds the 2-hour (120 minute) maximum duration.",
+  duration_too_long: "The requested duration exceeds 120 minutes. Please select a shorter time interval.",
   room_blocked: "This room is currently blocked and cannot be booked.",
   overlap: "The requested interval overlaps an existing booking.",
 };
