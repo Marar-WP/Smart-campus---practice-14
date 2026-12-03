@@ -14,7 +14,7 @@ registerHooks({
 const variant = process.env.BUG_VARIANT || 'availability';
 if (!['availability', 'bug-a', 'bug-b'].includes(variant)) throw new Error('Invalid test variant');
 const target = variant === 'availability' ? '../src/utils/availability.ts' : `./fixtures/${variant}.ts`;
-const { checkAvailability, overlaps } = await import(target);
+const { checkAvailability, overlaps, REASON_LABELS } = await import(target);
 const { DEMO_ROOM } = await import('../src/data/roomFixture.ts');
 
 const booking = { start: 600, end: 660 };
@@ -102,4 +102,26 @@ test('T16: shared room fixture remains unchanged after checking (AC5)', () => {
     bookings: DEMO_ROOM.bookings,
   });
   assert.deepEqual(DEMO_ROOM.bookings, before);
+});
+test('T17: 121-minute request shows updated validation feedback (Issue #2)', () => {
+  const bookings = structuredClone(base.bookings);
+  const before = structuredClone(bookings);
+
+  const result = check({
+    start: 661,
+    end: 782,
+    bookings,
+  });
+
+  assert.deepEqual(result, {
+    available: false,
+    reason: 'duration_too_long',
+  });
+
+  assert.equal(
+    REASON_LABELS.duration_too_long,
+    'The requested duration exceeds 120 minutes. Please select a shorter time interval.'
+  );
+
+  assert.deepEqual(bookings, before);
 });
